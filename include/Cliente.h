@@ -18,8 +18,7 @@ using namespace std;
     //operator <<
 
     //no se permite crear métodos y/o funciones que no sean los invocados en dicho main( ).
-    //Cliente debe ser lo más robusta posible
-    //Las funciones amigas rompen el principio de encapsulamiento de la información, rompiendo la robusted de la clase al permitir que funciones ajenas a ella puedan acceder a su parte privada
+    //Cliente debe ser lo más robusta posible: no funciones amigas
 class Cliente {
   long int dni;
   char *nombre;
@@ -31,16 +30,16 @@ public:
   Cliente& operator=(const Cliente& c);
 
   long int getDni() const { return this->dni; }
-  const char* getNombre() const { return nombre; } //VIP devolver un puntero constante para evitar que desde el main() se puede modificar el nombre
+  const char* getNombre() const { return nombre; } //devolver un puntero constante para evitar que desde el main() se puede modificar el nombre
   Fecha getFecha() const { return fechaAlta; }
 
   void setNombre(const char *nom);
   void setFecha(Fecha f);
 
-  bool operator==(const Cliente& c) const; // if (c1 ===c2)
+  bool operator==(const Cliente& c) const;
 
 };
 
-std::ostream& operator<<(std::ostream &os, const Cliente &c); //funcion no amiga de la clase
+std::ostream& operator<<(std::ostream &os, const Cliente &c);
 
 #endif // CLIENTE_H

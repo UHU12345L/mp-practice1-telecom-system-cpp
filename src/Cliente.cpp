@@ -17,7 +17,7 @@ Cliente::Cliente(const Cliente& c) : dni(c.dni), fechaAlta(c.fechaAlta) {
 }
 
 Cliente::~Cliente() {
-  delete [] nombre; //si en el constructor uso new [] en el destructor uso delete []
+  delete [] nombre;
 }
 
 Cliente& Cliente::operator=(const Cliente& c) {

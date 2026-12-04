@@ -42,8 +42,6 @@ Empresa::~Empresa()
     contratos=nullptr;
 }
 
-// buscar un cliente por DNI
-    // Devuelve el índice donde está el cliente, o -1 si no existe
 int Empresa::buscarCliente(long dni) const
 {
     for(int i=0; i<nClientes;i++){
@@ -54,8 +52,6 @@ int Empresa::buscarCliente(long dni) const
     return-1;
 }
 
-    // buscar un contrato por ID
-    // Devuelve el índice donde está el contrato, o -1 si no existe
     int Empresa::buscarContrato(int idContrato) const
     {
         for(int i=0; i<nContratosActual; i++){
@@ -71,12 +67,11 @@ int Empresa::buscarCliente(long dni) const
     void Empresa::aumentarCapacidadContratos()
     {
         int nuevaCapacidad=capacidadContratos*2;
-        //puntero que apunta a un array de punteros, array de nuevaCapacidad(nº) punteros,
+        //puntero que apunta a un array de punteros
          Contrato** nuevoArray = new Contrato*[nuevaCapacidad];
          for(int i=0; i<nContratosActual; i++){
             nuevoArray[i]=contratos[i];
          }
-         //los creados nuevos los pongo a nullptr
          for(int i=nContratosActual; i<nuevaCapacidad;i++){
             nuevoArray[i]=nullptr;
          }
@@ -86,9 +81,6 @@ int Empresa::buscarCliente(long dni) const
          capacidadContratos=nuevaCapacidad;
     }
 
-    // Método para crear un nuevo contrato
-    // Pide datos al usuario, verifica si el cliente existe
-    // Si no existe, lo crea. Luego crea el contrato solicitado
     /*    static int contadorIds;
     int idContrato;
     long int dniContrato;
@@ -173,8 +165,6 @@ int Empresa::buscarCliente(long dni) const
 
     }
 
-    // Cancela un contrato dado su ID
-    // Devuelve true si se canceló, false si no existe
     bool Empresa::cancelarContrato(int idContrato)
     {
         int pos= buscarContrato(idContrato);
@@ -196,8 +186,6 @@ int Empresa::buscarCliente(long dni) const
 
     }
 
-    // Da de baja un cliente y TODOS sus contratos
-    // Devuelve true si se dio de baja, false si no existe
     bool Empresa::bajaCliente(long dni)
     {
         int posCliente=buscarCliente(dni);
@@ -225,7 +213,6 @@ int Empresa::buscarCliente(long dni) const
         return true;
     }
 
-    // Muestra todos los clientes y contratos de la empresa
     void Empresa::ver() const
     {
         cout<<"La empresa tiene "<<nClientes<<" clientes y "
@@ -257,8 +244,7 @@ int Empresa::buscarCliente(long dni) const
 
     }
 
-    // Devuelve el número de contratos de Tarifa Plana
-    // Usa typeid para identificar el tipo de contrato
+    // Uso typeid para identificar el tipo de contrato
     int Empresa::nContratosTP() const{
         int contador=0;
         for(int i=0; i<nContratosActual;i++){
@@ -269,8 +255,6 @@ int Empresa::buscarCliente(long dni) const
         return contador;
     }
 
-    // Método auxiliar para cargar datos de prueba
-    // Crea 3 clientes y 7 contratos automáticamente
     void Empresa::cargarDatos()
     {
 
@@ -287,3 +271,4 @@ int Empresa::buscarCliente(long dni) const
  this->contratos[5] = new ContratoMovil(75547001, f2, 0.15, 80, "DANES"); //habla 80m a 0.15€/m
  this->contratos[6] = new ContratoTP(45999000, f3, 400); //habla 400m (300m a 10€, exceso 0.15€/m)
  this->nContratosActual=7; }
+
