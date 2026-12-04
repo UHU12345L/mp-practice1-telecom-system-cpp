@@ -62,6 +62,6 @@ std::ostream& operator<<(std::ostream& os, const ContratoMovil& cm) {
        << cm.getMinutosHablados() << "m, "
        << cm.getNacionalidad() << " "
        << std::fixed << std::setprecision(2) << cm.getPrecioMinuto()
-       << " - " << std::fixed << std::setprecision(2) << cm.factura() << "€";  // ✅ AÑADIR ESTO
+       << " - " << std::fixed << std::setprecision(2) << cm.factura() << "€";
     return os;
 }

@@ -10,8 +10,10 @@
     int nContratosActual;
     int capacidadContratos;*/
 
-Empresa::Empresa(): nmaxcli(100)
+Empresa::Empresa(const char*nom, int maxContratos=10):nmaxcli(MAX_CLIENTES)
 {
+    nombre=new char[strlen(nom)+1];
+    strcpy(nombre, nom);
     nClientes=0;
     for(int i=0; i<MAX_CLIENTES; i++){
         clientes[i]=nullptr; //porque clientes es array puntero
@@ -26,8 +28,40 @@ Empresa::Empresa(): nmaxcli(100)
     }
 }
 
+Empresa::Empresa(const Empresa& otra):nmaxcli(otra.nmaxcli){
+    nombre=new char[strlen(otra.nombre)+1];
+    strcpy(nombre, otra.nombre);
+    nClientes=otra.nClientes;
+    for(int i=0; i<MAX_CLIENTES; i++){
+            if(i<otra.nClientes&&otra.clientes[i]!=nullptr){
+                clientes[i]=new Clientes(*(otra.clientes[i]));
+            }else{
+                clientes[i]=nullptr; //porque clientes es array puntero
+            }
+
+    }
+
+    nContratosActual=otra.nContratosActual;
+    capacidadContratos=otra.capacidadContratos;
+    contratos=new Contrato*[capacidadContratos];
+     for(int i=0; i<capacidadContratos; i++){
+        contratos[i]=nullptr; //porque clientes es array puntero
+    }
+
+    for(int i=0; i<nContratosActual;i++){
+        ContratoTP* tp=dynamic_cast<ContratoTP*>(otra.contratos[i]);
+        if(tp!=nullptr){
+                contratos[i]=new ContratoTP(*tp);
+    }
+    ContratoMovil* cm=dynamic_cast<ContratoMovil*>(otra.contratos[i]);
+        if(cm!=nullptr){
+                contratos[i]=new ContratoMovil(*cm);
+    }
+    }
+}
 Empresa::~Empresa()
 {
+    delete[]nombre;
     for(int i=0; i<nClientes; i++) {
         delete clientes[i];
         clientes[i]=nullptr;
@@ -42,8 +76,6 @@ Empresa::~Empresa()
     contratos=nullptr;
 }
 
-// buscar un cliente por DNI
-    // Devuelve el índice donde está el cliente, o -1 si no existe
 int Empresa::buscarCliente(long dni) const
 {
     for(int i=0; i<nClientes;i++){
@@ -54,8 +86,6 @@ int Empresa::buscarCliente(long dni) const
     return-1;
 }
 
-    // buscar un contrato por ID
-    // Devuelve el índice donde está el contrato, o -1 si no existe
     int Empresa::buscarContrato(int idContrato) const
     {
         for(int i=0; i<nContratosActual; i++){
@@ -71,12 +101,11 @@ int Empresa::buscarCliente(long dni) const
     void Empresa::aumentarCapacidadContratos()
     {
         int nuevaCapacidad=capacidadContratos*2;
-        //puntero que apunta a un array de punteros, array de nuevaCapacidad(nº) punteros,
+        //puntero que apunta a un array de punteros
          Contrato** nuevoArray = new Contrato*[nuevaCapacidad];
          for(int i=0; i<nContratosActual; i++){
             nuevoArray[i]=contratos[i];
          }
-         //los creados nuevos los pongo a nullptr
          for(int i=nContratosActual; i<nuevaCapacidad;i++){
             nuevoArray[i]=nullptr;
          }
@@ -86,9 +115,6 @@ int Empresa::buscarCliente(long dni) const
          capacidadContratos=nuevaCapacidad;
     }
 
-    // Método para crear un nuevo contrato
-    // Pide datos al usuario, verifica si el cliente existe
-    // Si no existe, lo crea. Luego crea el contrato solicitado
     /*    static int contadorIds;
     int idContrato;
     long int dniContrato;
@@ -173,8 +199,6 @@ int Empresa::buscarCliente(long dni) const
 
     }
 
-    // Cancela un contrato dado su ID
-    // Devuelve true si se canceló, false si no existe
     bool Empresa::cancelarContrato(int idContrato)
     {
         int pos= buscarContrato(idContrato);
@@ -196,8 +220,6 @@ int Empresa::buscarCliente(long dni) const
 
     }
 
-    // Da de baja un cliente y TODOS sus contratos
-    // Devuelve true si se dio de baja, false si no existe
     bool Empresa::bajaCliente(long dni)
     {
         int posCliente=buscarCliente(dni);
@@ -225,7 +247,6 @@ int Empresa::buscarCliente(long dni) const
         return true;
     }
 
-    // Muestra todos los clientes y contratos de la empresa
     void Empresa::ver() const
     {
         cout<<"La empresa tiene "<<nClientes<<" clientes y "
@@ -257,8 +278,7 @@ int Empresa::buscarCliente(long dni) const
 
     }
 
-    // Devuelve el número de contratos de Tarifa Plana
-    // Usa typeid para identificar el tipo de contrato
+    // Uso typeid para identificar el tipo de contrato
     int Empresa::nContratosTP() const{
         int contador=0;
         for(int i=0; i<nContratosActual;i++){
@@ -269,8 +289,6 @@ int Empresa::buscarCliente(long dni) const
         return contador;
     }
 
-    // Método auxiliar para cargar datos de prueba
-    // Crea 3 clientes y 7 contratos automáticamente
     void Empresa::cargarDatos()
     {
 
@@ -287,3 +305,124 @@ int Empresa::buscarCliente(long dni) const
  this->contratos[5] = new ContratoMovil(75547001, f2, 0.15, 80, "DANES"); //habla 80m a 0.15€/m
  this->contratos[6] = new ContratoTP(45999000, f3, 400); //habla 400m (300m a 10€, exceso 0.15€/m)
  this->nContratosActual=7; }
+
+ void Empresa::mejorClienteContratoTP()const{
+    if(nContratosActual==0){
+        cout<<"no hay contratos en la empresa"<<endl;
+        return;
+    }
+
+    long int* dnis=new long int[nContratosActual];
+    int* contadores= new int[nContratosActual];
+    int numClientes=0;
+
+    for(int i=0;i<nContratosActual;i++){
+        dnis[i]=0;
+        contadores[i]=0;
+    }
+
+    for(int i=0;i<nContratosActual; i++){
+        ContratoTP* tp=dynamic_cast<ContratoTP*>(contratos[i]);
+        if(tp!=nullptr){
+            long int dni=tp->getDniContrato();
+            bool encontrado=false;
+            int posicion=-1;
+            for(int j=0; j<numClientes;j++){
+                if(dnis[j]==dni){
+                    encontrado=true;
+                    posicion=j;
+                    break;
+                }
+            }
+            if(encontrado){
+                contadores[posicion]++;
+            }else{
+                dnis[numClientes]=dni;
+                contadores[numClientes]=1;
+                numClientes++;
+            }
+        }
+    }
+    if(numClientes==0){
+        cout<<"no hay contratos de tipo contratotp"<<endl;
+        delete[]dnis;
+        delete[]contadores;
+        return;
+    }
+
+    int maxContratos=contadores[0];
+    long int maxDnis=dnis[0];
+
+    for(int i=0;i<numClientes;i++){
+        if(contadores[i]>maxContratos){
+            maxDnis=dnis[i];
+            maxContratos=contadores[i];
+        }
+    }
+
+    cout<<maxDnis<<": tiene"<<maxContratos "contratosTP "<<endl;
+
+    delete[]dnis;
+    delete[]contadores;
+ }
+
+     void Empresa::mejorClienteDeLaEmpresaMejorTotalDeFacturas()const{
+         if(nContratosActual==0){
+        cout<<"no hay contratos en la empresa"<<endl;
+        return;
+    }
+
+    long int* dnis=new long int[nContratosActual];
+    double* sumaFacturas= new int[nContratosActual];
+    int numClientes=0;
+
+    for(int i=0;i<nContratosActual;i++){
+        dnis[i]=0;
+        facturas[i]=0.0;
+    }
+
+    for(int i=0;i<nContratosActual; i++){
+
+            long int dni=contratos[i]->getDniContrato();
+            double factura=contratos[i]->factura();
+            bool encontrado=false;
+            int posicion=-1;
+            for(int j=0; j<numClientes;j++){
+                if(dnis[j]==dni){
+                    encontrado=true;
+                    posicion=j;
+                    break;
+                }
+            }
+            if(encontrado){
+                sumaFacturas[posicion]+=factura;
+            }else{
+                dnis[numClientes]=dni;
+                sumaFacturas[numClientes]=factura;
+                numClientes++;
+            }
+
+    }
+    if(numClientes==0){
+        cout<<"no hay clientes"<<endl;
+        delete[]dnis;
+        delete[]sumaFacturas;
+        return;
+    }
+
+    int maxFacturas=sumaFacturas[0];
+    long int maxDnis=dnis[0];
+
+    for(int i=0;i<numClientes;i++){
+        if(contadores[i]>maxFacturas){
+            maxDnis=dnis[i];
+            maxFacturas=sumaFacturas[i];
+        }
+    }
+
+    cout<<maxDnis<<": suma en facturas"<<maxFacturas <<endl;
+
+    delete[]dnis;
+    delete[]sumaFacturas;
+     }
+
