@@ -5,7 +5,7 @@
 /* double precioMinuto;
     int minutosHablados;
     char* nacionalidad;*/
-ContratoMovil::ContratoMovil(long int dniCon, const Fecha& f, double precioMin, int minutos, const char* nac): Contrato(dniCon, f), precioMinuto(precioMin), minutosHablados(minutos)
+ContratoMovil::ContratoMovil(long int dniCon, const Fecha& f, double precioMin, int minutos, const char* nac): Contrato(dniCon, f, tipo, dispositivo), precioMinuto(precioMin), minutosHablados(minutos)
 {
     nacionalidad=new char[strlen(nac)+1];
     strcpy(nacionalidad, nac);
@@ -62,6 +62,6 @@ std::ostream& operator<<(std::ostream& os, const ContratoMovil& cm) {
        << cm.getMinutosHablados() << "m, "
        << cm.getNacionalidad() << " "
        << std::fixed << std::setprecision(2) << cm.getPrecioMinuto()
-       << " - " << std::fixed << std::setprecision(2) << cm.factura() << "€";  // ✅ AÑADIR ESTO
+       << " - " << std::fixed << std::setprecision(2) << cm.factura() << "€";
     return os;
 }

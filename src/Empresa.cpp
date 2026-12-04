@@ -42,8 +42,6 @@ Empresa::~Empresa()
     contratos=nullptr;
 }
 
-// buscar un cliente por DNI
-    // Devuelve el índice donde está el cliente, o -1 si no existe
 int Empresa::buscarCliente(long dni) const
 {
     for(int i=0; i<nClientes;i++){
@@ -54,8 +52,6 @@ int Empresa::buscarCliente(long dni) const
     return-1;
 }
 
-    // buscar un contrato por ID
-    // Devuelve el índice donde está el contrato, o -1 si no existe
     int Empresa::buscarContrato(int idContrato) const
     {
         for(int i=0; i<nContratosActual; i++){
@@ -71,12 +67,11 @@ int Empresa::buscarCliente(long dni) const
     void Empresa::aumentarCapacidadContratos()
     {
         int nuevaCapacidad=capacidadContratos*2;
-        //puntero que apunta a un array de punteros, array de nuevaCapacidad(nº) punteros,
+        //puntero que apunta a un array de punteros
          Contrato** nuevoArray = new Contrato*[nuevaCapacidad];
          for(int i=0; i<nContratosActual; i++){
             nuevoArray[i]=contratos[i];
          }
-         //los creados nuevos los pongo a nullptr
          for(int i=nContratosActual; i<nuevaCapacidad;i++){
             nuevoArray[i]=nullptr;
          }
@@ -86,9 +81,6 @@ int Empresa::buscarCliente(long dni) const
          capacidadContratos=nuevaCapacidad;
     }
 
-    // Método para crear un nuevo contrato
-    // Pide datos al usuario, verifica si el cliente existe
-    // Si no existe, lo crea. Luego crea el contrato solicitado
     /*    static int contadorIds;
     int idContrato;
     long int dniContrato;
@@ -173,8 +165,6 @@ int Empresa::buscarCliente(long dni) const
 
     }
 
-    // Cancela un contrato dado su ID
-    // Devuelve true si se canceló, false si no existe
     bool Empresa::cancelarContrato(int idContrato)
     {
         int pos= buscarContrato(idContrato);
@@ -196,8 +186,6 @@ int Empresa::buscarCliente(long dni) const
 
     }
 
-    // Da de baja un cliente y TODOS sus contratos
-    // Devuelve true si se dio de baja, false si no existe
     bool Empresa::bajaCliente(long dni)
     {
         int posCliente=buscarCliente(dni);
@@ -225,7 +213,6 @@ int Empresa::buscarCliente(long dni) const
         return true;
     }
 
-    // Muestra todos los clientes y contratos de la empresa
     void Empresa::ver() const
     {
         cout<<"La empresa tiene "<<nClientes<<" clientes y "
@@ -257,8 +244,7 @@ int Empresa::buscarCliente(long dni) const
 
     }
 
-    // Devuelve el número de contratos de Tarifa Plana
-    // Usa typeid para identificar el tipo de contrato
+    // Uso typeid para identificar el tipo de contrato
     int Empresa::nContratosTP() const{
         int contador=0;
         for(int i=0; i<nContratosActual;i++){
@@ -269,8 +255,6 @@ int Empresa::buscarCliente(long dni) const
         return contador;
     }
 
-    // Método auxiliar para cargar datos de prueba
-    // Crea 3 clientes y 7 contratos automáticamente
     void Empresa::cargarDatos()
     {
 
@@ -279,11 +263,96 @@ int Empresa::buscarCliente(long dni) const
  this->clientes[1] = new Cliente(45999000, "Juan Perez", Fecha(29,2,2000));
  this->clientes[2] = new Cliente(37000017, "Luis Bono", f2);
  this->nClientes=3;
- this->contratos[0] = new ContratoMovil(75547001, f1, 0.12, 110, "DANES"); //habla 110m a 0.12€/m
- this->contratos[1] = new ContratoMovil(75547001, f2, 0.09, 170, "DANES"); //habla 170m a 0.09€/m
- this->contratos[2] = new ContratoTP(37000017, f3, 250); //habla 250m (300m a 10€, exceso 0.15€/m)
- this->contratos[3] = new ContratoTP(75547001, f1, 312); //habla 312m (300m a 10€, exceso 0.15€/m)
- this->contratos[4] = new ContratoMovil(45999000, f2, 0.10, 202, "ESPAÑOL"); //habla 202m a 0.10/m
- this->contratos[5] = new ContratoMovil(75547001, f2, 0.15, 80, "DANES"); //habla 80m a 0.15€/m
- this->contratos[6] = new ContratoTP(45999000, f3, 400); //habla 400m (300m a 10€, exceso 0.15€/m)
- this->nContratosActual=7; }
+ this->contratos[0] = new ContratoMovil(75547001, f1, 0.12, 110, "DANES", "Tarjeta"); //habla 110m a 0.12€/m
+ this->contratos[1] = new ContratoMovil(75547001, f2, 0.09, 170, "DANES", "Efectivo"); //habla 170m a 0.09€/m
+ this->contratos[2] = new ContratoTP(37000017, f3, 250, "Efectivo"); //habla 250m (300m a 10€, exceso 0.15€/m)
+ this->contratos[3] = new ContratoTP(75547001, f1, 312, "Efectivo"); //habla 312m (300m a 10€, exceso 0.15€/m)
+ this->contratos[4] = new ContratoMovil(45999000, f2, 0.10, 202, "ESPAÑOL", "Tarjeta"); //habla 202m a 0.10/m
+ this->contratos[5] = new ContratoMovil(75547001, f2, 0.15, 80, "DANES", "Tarjeta"); //habla 80m a 0.15€/m
+ this->contratos[6] = new ContratoTP(45999000, f3, 400, "Efectivo"); //habla 400m (300m a 10€, exceso 0.15€/m)
+ this->nContratosActual=7;
+ }
+
+ //muestra contratomovil dados de alta en esa fecha o posterior
+ //devuelve n contratos mostrados
+ int Empresa::listarContratosMovilPorFecha(const Fecha& f){
+    int contador=0;
+    for(int i=0; i<nContratosActual;i++){
+       ContratoMovil * cm=dynamic_cast<ContratoMovil*>(contratos[i]);
+       if(cm!=nullptr){
+        if((cm->getFechaContrato())>=f){
+            cm->ver();
+            cout<<" - "<<cm->factura()<<"€"<<endl;
+            contador++;
+        }
+       }
+
+    }
+    return contador;
+ }
+
+ int Empresa::listarMejoresContratosMovil() const{
+     int contador=0;
+     for(int i=0;i<nContratosActual; i++){
+            ContratoMovil *cm=dynamic_cast<ContratoMovil*>(contratos[i]);
+
+        if(cm!nullptr){
+                double facTotal=cm->factura();
+            if(cm->factura()>facTotal/nContratosActual){
+                contador++;
+            }
+        }
+     }
+
+     return contador;
+ }
+
+
+ // En Empresa.cpp
+
+// Obtener el año más reciente entre todos los contratos
+int Empresa::obtenerAnioMasReciente() const {
+    if (nContratosActual == 0) return 0;
+
+    int anioMax = contratos[0]->getFechaContrato().getAnyo();
+
+    for (int i = 1; i < nContratosActual; i++) {
+        int anioActual = contratos[i]->getFechaContrato().getAnyo();
+        if (anioActual > anioMax) {
+            anioMax = anioActual;
+        }
+    }
+
+    return anioMax;
+}
+
+// Calcular ingresos facturados en un año específico
+double Empresa::calcularIngresosPorAnio(int anio) const {
+    double total = 0.0;
+
+    for (int i = 0; i < nContratosActual; i++) {
+        if (contratos[i]->getFechaContrato().getAnyo() == anio) {
+            total += contratos[i]->factura();
+        }
+    }
+
+    return total;
+}
+
+// Operador
+bool Empresa::operator<(const Empresa& otra) const {
+    // Obtener año más reciente de cada empresa
+    int anioEsta = obtenerAnioMasReciente();
+    int anioOtra = otra.obtenerAnioMasReciente();
+
+    // Calcular ingresos de ese año
+    double ingresosEsta = calcularIngresosPorAnio(anioEsta);
+    double ingresosOtra = otra.calcularIngresosPorAnio(anioOtra);
+
+    std::cout << "Empresa 1 - Año más reciente: " << anioEsta
+              << ", Ingresos: " << ingresosEsta << "€" << std::endl;
+    std::cout << "Empresa 2 - Año más reciente: " << anioOtra
+              << ", Ingresos: " << ingresosOtra << "€" << std::endl;
+
+    return ingresosEsta < ingresosOtra;
+}

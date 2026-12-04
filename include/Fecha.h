@@ -36,6 +36,7 @@ public:
   Fecha operator++(int i); //f++
   Fecha operator+( int i) const; //f+5
 
+  bool operator>=(const Fecha &f) const;
   friend Fecha operator+(int i, const Fecha &f); //const por seguridad y & por velocidad
   friend ostream& operator<<(std::ostream &os, const Fecha &f);
 };

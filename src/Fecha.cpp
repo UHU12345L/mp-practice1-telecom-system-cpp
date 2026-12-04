@@ -6,7 +6,7 @@ Fecha::Fecha( int dia,  int m,  int anio) {
 
 void Fecha::setFecha( int dia,  int mes, int a) {
     int dmax, diaMes[] = {0,31,28,31,30,31,30,31,31,30,31,30,31};
-    this->anio=a; //debo asignar año para que al llamar a bisiesto() tenga el año bien
+    this->anio=a;
     if (this->bisiesto())
         diaMes[2]=29;
 
@@ -22,7 +22,7 @@ void Fecha::setFecha( int dia,  int mes, int a) {
 
     if (dia>dmax) {//si dia es superior al numero de dias de dicho mes
       this->dia=dmax;
-    }else if (dia<1){ //si dia es inferior a 1
+    }else if (dia<1){
       this->dia=1;
     }else{
       this->dia=dia;
@@ -108,8 +108,13 @@ Fecha Fecha::operator+( int i) const { // f + 5
     return suma;
 }
 
-Fecha operator+( int i, const Fecha &f){
+Fecha operator+(int i, const Fecha &f){
     return f+i;
+  }
+  bool Fecha::operator>=(const Fecha &f) const{
+      int fecha1=10000*anio+100*mes+dia;
+      int fecha2=10000*f.anio+100*f.mes+f.dia;
+      return fecha1>=fecha2;
   }
 
 ostream& operator<<(ostream &os, const Fecha &f) {

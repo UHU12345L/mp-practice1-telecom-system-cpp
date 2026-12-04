@@ -14,7 +14,7 @@
 int ContratoTP::limiteMinutos = 300;
 double ContratoTP::precio = 10.0;
 
-ContratoTP::ContratoTP(long int dniCon, const Fecha& f, int minutos ): Contrato(dniCon, f), minutosHablados(minutos)
+ContratoTP::ContratoTP(long int dniCon, const Fecha& f, int minutos ): Contrato(dniCon, f, tipo, dispositivo), minutosHablados(minutos)
 {
 }
 
@@ -44,7 +44,7 @@ std::ostream& operator<<(std::ostream& os, const ContratoTP& ctp) {
     os << static_cast<const Contrato&>(ctp) << " "
        << ctp.getMinutosHablados() << "m, "
        << ContratoTP::getLimiteMinutos() << "("
-       << std::fixed << std::setprecision(2) << ContratoTP::getPrecio() << ") - "  // CAMBIO AQUÍ
+       << std::fixed << std::setprecision(2) << ContratoTP::getPrecio() << ") - "
        << std::fixed << std::setprecision(2) << ctp.factura() << "€";
     return os;
 }
